@@ -1,7 +1,7 @@
 ---
 title: Kit selling system
 description: "A QR-code system for selling student kits and membership cards in welcoming week. It cut the average purchase time by 80%."
-tech: [Kotlin, Spring, React]
+tech: [React, Kotlin + Spring]
 order: 2
 pattern: 2
 ---
