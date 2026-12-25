@@ -1,0 +1,25 @@
+---
+/** Slides anything marked data-reveal into place as you scroll to it. Without JavaScript, everything is simply there. */
+---
+<style is:global>
+  [data-reveal] { transition: opacity 0.6s ease-out, translate 0.6s ease-out; }
+  [data-reveal].waiting { opacity: 0; translate: 0 28px; }
+  @media print { [data-reveal].waiting { opacity: 1; translate: none; } }
+</style>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const watch = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.remove('waiting');
+        watch.unobserve(target);
+      }
+    }, { rootMargin: '0px 0px -8%' });
+    for (const part of document.querySelectorAll('[data-reveal]')) {
+      if (part.getBoundingClientRect().top < innerHeight) continue;
+      part.classList.add('waiting');
+      watch.observe(part);
+    }
+  }
+</script>

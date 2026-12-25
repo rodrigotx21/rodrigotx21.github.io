@@ -1,0 +1,24 @@
+---
+import type { ComponentProps } from 'astro/types';
+import TilePanel from '../components/TilePanel.astro';
+import Base from './Base.astro';
+
+interface Props { heading: string; pattern: number; seo: ComponentProps<typeof Base> }
+const { heading, pattern, seo } = Astro.props;
+---
+<Base {...seo}>
+  <div class="strip"><TilePanel id="strip" pattern={pattern} cols={12} rows={2} /></div>
+  <article>
+    <div class="meta"><slot name="meta" /></div>
+    <h1>{heading}</h1>
+    <div class="prose"><slot /></div>
+  </article>
+</Base>
+
+<style>
+  .strip { overflow: hidden; }
+  .strip :global(svg) { width: max(100%, 960px); }
+  article { max-width: 768px; margin: 0 auto; padding: 56px 24px 72px; }
+  .meta { font-size: 17px; font-weight: 600; color: var(--blue); }
+  h1 { margin: 10px 0 32px; font-size: clamp(38px, 5.2vw, 64px); line-height: 1.06; text-wrap: balance; }
+</style>

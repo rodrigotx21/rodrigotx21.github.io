@@ -1,0 +1,54 @@
+---
+import { nav } from '../site';
+
+/** On a project, the bar holds an arrow back to the list. */
+export interface Props { back?: { href: string; label: string } }
+const { back } = Astro.props;
+---
+<header>
+  {back
+    ? <a href={back.href}><span aria-hidden="true">←</span> {back.label}</a>
+    : <nav aria-label="Main">{nav.map(({ href, label }) => <a href={href}>{label}</a>)}</nav>}
+</header>
+
+<style>
+  header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; min-height: var(--bar); padding: 0 var(--gutter); background: var(--white); border-bottom: 1px solid #c4cfe6; font-weight: 600; transition: translate 0.3s ease-out; view-transition-name: bar; }
+  header.away:not(:focus-within) { translate: 0 -100%; }
+  nav { display: flex; justify-content: center; gap: clamp(28px, 5vw, 56px); width: 100%; }
+  a { padding: 12px 0; }
+  a[aria-current='true'] { color: var(--navy); text-decoration-thickness: 3px; }
+</style>
+
+<script>
+  // The bar leaves as you scroll down and returns as you scroll up.
+  const bar = document.querySelector('header')!;
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    const now = Math.min(scrollY, document.documentElement.scrollHeight - innerHeight);
+    if (Math.abs(now - last) < 6) return;
+    bar.classList.toggle('away', now > last && now > bar.offsetHeight);
+    last = now;
+  }, { passive: true });
+
+  // While a phone is still gliding from a swipe, the browser spends the first tap on stopping it.
+  // The bar shows up in the middle of a swipe, so it follows its links on touch instead of waiting for the click.
+  let touch: Touch | undefined;
+  bar.addEventListener('touchstart', (event) => { touch = event.touches.length === 1 ? event.touches[0] : undefined; }, { passive: true });
+  bar.addEventListener('touchend', (event) => {
+    const link = (event.target as Element).closest('a');
+    const end = event.changedTouches[0];
+    if (!link || !touch || Math.hypot(end.clientX - touch.clientX, end.clientY - touch.clientY) > 10) return;
+    if (event.cancelable) event.preventDefault();
+    link.click();
+  });
+
+  // Underlines the part of the page you are reading.
+  const links = new Map([...bar.querySelectorAll<HTMLAnchorElement>('nav a')].map((link) => [link.hash.slice(1), link]));
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) links.get(target.id)?.setAttribute('aria-current', String(isIntersecting));
+  }, { rootMargin: '-45% 0px -54%' });
+  for (const id of links.keys()) {
+    const part = document.getElementById(id);
+    if (part) watch.observe(part);
+  }
+</script>

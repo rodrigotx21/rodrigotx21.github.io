@@ -1,0 +1,13 @@
+---
+import ContactLinks from './ContactLinks.astro';
+---
+<footer>
+  <h2>Like what you see?</h2>
+  <a class="button" href="/#contact">Say hello</a>
+  <ContactLinks />
+</footer>
+
+<style>
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 48px var(--gutter); background: var(--yellow); color: var(--navy); }
+  h2 { margin-right: auto; font-size: clamp(32px, 4vw, 46px); }
+</style>
