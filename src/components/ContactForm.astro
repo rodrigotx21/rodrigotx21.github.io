@@ -1,0 +1,48 @@
+---
+import { site } from '../site';
+---
+<form id="contact-form" action="https://api.web3forms.com/submit" method="post">
+  <input type="hidden" name="access_key" value={site.web3forms} />
+  <input type="hidden" name="subject" value={`New message from ${Astro.site!.hostname}`} />
+  <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" />
+  <label>Your name <input name="name" autocomplete="name" required /></label>
+  <label>Your email <input type="email" name="email" autocomplete="email" required /></label>
+  <label class="wide">Your message <textarea name="message" rows="5" required></textarea></label>
+  <button class="button">Send message</button>
+  <p role="status"></p>
+</form>
+
+<style>
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px; }
+  label { font-weight: 600; }
+  .wide, p { grid-column: 1 / -1; }
+  input, textarea { display: block; width: 100%; min-height: 50px; margin-top: 6px; padding: 12px 14px; border: 2px solid var(--navy); border-radius: 0; background: var(--white); color: var(--navy); font: inherit; font-weight: 400; }
+  textarea { resize: vertical; }
+  :is(input, textarea):focus-visible { outline-color: var(--blue); outline-offset: 0; }
+  [hidden] { display: none; }
+  button { justify-self: start; min-height: 50px; }
+  button:disabled { opacity: 0.7; cursor: default; }
+  p { min-height: 1.55em; font-weight: 600; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const button = form?.querySelector('button');
+  const status = form?.querySelector('[role=status]');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button!.disabled = true;
+    status!.textContent = 'Sending…';
+    try {
+      const reply = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      const { success } = await reply.json();
+      if (!success) throw new Error();
+      form.reset();
+      status!.textContent = "Thank you, your message is on its way. I'll reply by email.";
+    } catch {
+      status!.textContent = "Your message didn't go through. Please try again, or write to me on LinkedIn.";
+    }
+    button!.disabled = false;
+  });
+</script>

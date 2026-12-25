@@ -1,0 +1,24 @@
+---
+import Place from '../icons/place.svg';
+import { site } from '../site';
+import ContactForm from './ContactForm.astro';
+import ContactLinks from './ContactLinks.astro';
+---
+<section id="contact">
+  <div class="about" data-reveal>
+    <h2>Come by and say hello</h2>
+    <p>Write to me about a job, one of my projects, or something you are building. Want my full résumé? Tell me about the role and I'll send it to you.</p>
+    <p class="place"><Place aria-hidden="true" />{site.city}, {site.countryName}</p>
+    <ContactLinks />
+  </div>
+  <div data-reveal><ContactForm /></div>
+</section>
+
+<style>
+  #contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 48px 72px; align-content: center; min-height: 100svh; padding-top: calc(var(--bar) + 24px); background: var(--yellow); }
+  .about { display: flex; flex-direction: column; gap: 22px; }
+  h2 { font-size: clamp(36px, 5vw, 60px); }
+  p { max-width: 46ch; font-size: 20px; }
+  .place { display: flex; gap: 12px; font-size: 18px; }
+  .place :global(svg) { flex: none; width: 20px; height: 20px; margin-top: 4px; }
+</style>

@@ -1,0 +1,22 @@
+---
+import Email from '../icons/email.svg';
+import GitHub from '../icons/github.svg';
+import LinkedIn from '../icons/linkedin.svg';
+import { site } from '../site';
+
+const links = [
+  { Icon: Email, href: site.email && `mailto:${site.email}`, label: site.email },
+  { Icon: LinkedIn, href: site.linkedin, label: 'LinkedIn' },
+  { Icon: GitHub, href: site.github, label: 'GitHub' },
+].filter(({ href }) => href);
+---
+<ul>
+  {links.map(({ Icon, href, label }) => <li><a href={href} rel="me"><Icon aria-hidden="true" />{label}</a></li>)}
+</ul>
+
+<style>
+  ul { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 2px solid var(--navy); color: var(--navy); font-weight: 600; text-decoration: none; transition: background 0.2s, color 0.2s; }
+  a:hover { background: var(--navy); color: var(--white); }
+  a :global(svg) { width: 22px; height: 22px; }
+</style>
