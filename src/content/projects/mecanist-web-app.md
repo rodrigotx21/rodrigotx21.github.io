@@ -2,12 +2,12 @@
 title: MecanIST web app
 description: "The web app for MecanIST XV, Fórum Mecânica's event at Técnico. Students shared their CV with companies by scanning a QR code."
 tech: [React, Kotlin + Spring]
-live: https://your-project.com
+live: https://mecanist.forummecanica.com
 order: 1
 pattern: 4
 ---
 
-MecanIST is the yearly mechanical engineering career fair organized by [Fórum Mecânica](https://www.forummecanica.com/en) at Técnico. I made the web app for its 15th edition.
+MecanIST is the yearly mechanical engineering career fair organized by [Fórum Mecânica](https://www.forummecanica.com/en) at Técnico. I developed the first version of the web app for its 15th edition.
 
 ## What it does
 
