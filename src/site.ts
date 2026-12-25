@@ -19,6 +19,8 @@ export const site = {
   web3forms: '7eb47e3f-5a24-4564-85df-5a1e5f19686a',
   /** Website id at cloud.umami.is, for visitor numbers. */
   umami: '3343e08f-b4da-444d-b706-362a684791ae',
+  /** Proves to Google Search Console that the site is yours. Keep it, or Google drops the ownership. */
+  googleVerification: 'JgQ7--53cggmNV-t0B0Zx_uY-JxAxT7IP-9JI-OqnN0',
 };
 
 /** The parts of the homepage, in order. */
