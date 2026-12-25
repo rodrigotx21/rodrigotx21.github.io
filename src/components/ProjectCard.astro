@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { patternFor } from '../lib/tiles';
+import TilePanel from './TilePanel.astro';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project: { id, data } } = Astro.props;
+---
+<a class="card" data-reveal href={`/projects/${id}/`}>
+  <span class="tile"><TilePanel id={`project-${id}`} pattern={patternFor(id, data.pattern)} cols={2} rows={2} /></span>
+  <span class="words">
+    <h3>{data.title}</h3>
+    <span class="text">{data.description}</span>
+    <span class="tech">{data.tech.join(', ')}</span>
+  </span>
+</a>
+
+<style>
+  .card { display: flex; gap: 24px; align-items: flex-start; color: var(--navy); text-decoration: none; }
+  .tile { flex: none; width: clamp(104px, 13vw, 168px); }
+  h3 { font-size: 30px; line-height: 1.15; }
+  .card:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .text, .tech { display: block; margin-top: 8px; }
+  .tech { font-size: 16px; font-weight: 600; color: var(--blue); }
+</style>

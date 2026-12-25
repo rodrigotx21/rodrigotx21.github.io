@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import { getProjects } from '../../lib/content';
+import { breadcrumbs, person } from '../../lib/schema';
+import { patternFor } from '../../lib/tiles';
+import { site } from '../../site';
+
+export const getStaticPaths = (async () =>
+  (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { id, data } = (Astro.props as Props).project;
+const { Content } = await render((Astro.props as Props).project);
+const base = Astro.site!;
+const seo = {
+  title: `${data.title}, a project by ${site.name}`,
+  description: data.description,
+  image: `/og/projects/${id}.png`,
+  back: { href: '/#projects', label: 'Back to projects' },
+  schema: [
+    { '@type': data.code ? 'SoftwareSourceCode' : 'CreativeWork', name: data.title, description: data.description, codeRepository: data.code,
+      keywords: data.tech, url: new URL(`/projects/${id}/`, base).href, author: person(base) },
+    breadcrumbs(base, [['Home', '/'], [data.title, `/projects/${id}/`]]),
+  ],
+};
+---
+<Article heading={data.title} pattern={patternFor(id, data.pattern)} seo={seo}>
+  <Fragment slot="meta">{data.tech.join(', ')}</Fragment>
+  <Content />
+  {(data.live || data.code) && <p class="links">
+    {data.live && <a class="button" href={data.live}>Try it</a>}
+    {data.code && <a class="button" href={data.code}>See the code</a>}
+  </p>}
+</Article>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; font-size: 18px; }
+</style>
