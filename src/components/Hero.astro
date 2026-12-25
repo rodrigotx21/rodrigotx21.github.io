@@ -1,0 +1,36 @@
+---
+import { site } from '../site';
+import TileWall from './TileWall.astro';
+---
+<div class="hero">
+  <TileWall />
+  <div class="centre">
+    <div class="sign">
+      <div class="frame">
+        <h1>{site.name}</h1>
+        <p>{site.tagline}</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="bar">
+  <span>Tap a tile to turn it. The wall is yours to rearrange.</span>
+  <span class="buttons">
+    <button type="button" id="shuffle">Shuffle the wall</button>
+    <button type="button" id="reset" class="solid">Put it back</button>
+  </span>
+</div>
+
+<style>
+  .hero { position: relative; overflow: hidden; max-height: 760px; background: var(--pale); }
+  .centre { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; pointer-events: none; }
+  .sign { width: min(100%, 620px); padding: 10px; background: var(--white); pointer-events: auto; animation: settle 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2); box-shadow: 0 3px 0 var(--navy); }
+  @keyframes settle { from { scale: 0.94; translate: 0 18px; } }
+  .frame { padding: clamp(20px, 4vw, 40px); border: 4px solid var(--blue); text-align: center; }
+  h1 { font-size: clamp(38px, 5.4vw, 64px); }
+  p { max-width: 38ch; margin: 14px auto 0; font-size: 19px; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; padding: 14px var(--gutter); background: var(--blue); color: var(--white); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  button { min-height: 44px; padding: 0 20px; border: 2px solid var(--white); background: transparent; color: var(--white); font: inherit; font-weight: 600; cursor: pointer; }
+  .solid { background: var(--white); color: var(--blue); }
+</style>

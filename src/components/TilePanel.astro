@@ -1,0 +1,22 @@
+---
+import { drawMotif, motifs, turnAt } from '../lib/tiles';
+
+interface Props { pattern: number; cols?: number; rows?: number; id: string; fill?: boolean }
+const { pattern, cols = 4, rows = 2, id, fill = false } = Astro.props;
+const tiles = Array.from({ length: cols * rows }, (_, i) => ({ col: i % cols, row: Math.floor(i / cols) }));
+---
+<svg class:list={['panel', { fill }]} viewBox={`0 0 ${cols * 100} ${rows * 100}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><g id={`tile-${id}`} set:html={drawMotif(motifs[pattern])} /></defs>
+  {tiles.map(({ col, row }) => (
+    <g transform={`translate(${col * 100} ${row * 100})`}>
+      <g class="turn"><use href={`#tile-${id}`} transform={`rotate(${turnAt(col, row)} 50 50)`} /></g>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .panel { display: block; width: 100%; height: auto; }
+  .fill { height: 100%; }
+  .turn { transform-box: fill-box; transform-origin: center; transition: rotate 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); }
+  :global(a:hover) .turn, :global(a:focus-visible) .turn { rotate: 90deg; }
+</style>

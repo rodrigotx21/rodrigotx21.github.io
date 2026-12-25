@@ -1,0 +1,40 @@
+---
+import { drawMotif, turnAt, wallMotifs } from '../lib/tiles';
+
+const cols = 12, rows = 6;
+const tiles = Array.from({ length: cols * rows }, (_, i) => {
+  const col = i % cols, row = Math.floor(i / cols);
+  return { col, row, motif: (Math.floor(col / 2) + Math.floor(row / 2)) % 2 };
+});
+---
+<svg id="wall" viewBox={`0 0 ${cols * 100} ${rows * 100}`} aria-hidden="true">
+  <defs>{wallMotifs.map((motif, i) => <g id={`wall-${i}`} set:html={drawMotif(motif)} />)}</defs>
+  {tiles.map(({ col, row, motif }) => (
+    <g transform={`translate(${col * 100} ${row * 100})`}>
+      <g class="tile" data-turns="0">
+        <use href={`#wall-${motif}`} transform={`rotate(${turnAt(col, row)} 50 50)`} />
+        <path d="M0 0H100V100H0Z" fill="none" stroke="#c4cfe6" stroke-width="1.6" />
+      </g>
+    </g>
+  ))}
+</svg>
+
+<style>
+  svg { -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; display: block; width: max(100%, 1104px); height: auto; }
+  .tile { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: rotate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+</style>
+
+<script>
+  const tiles = [...document.querySelectorAll<SVGGElement>('#wall .tile')];
+  const turn = (tile: SVGGElement, turns: number) => {
+    tile.dataset.turns = String(turns);
+    tile.style.rotate = `${turns * 90}deg`;
+  };
+  for (const tile of tiles) tile.addEventListener('click', () => turn(tile, Number(tile.dataset.turns) + 1));
+  document.getElementById('shuffle')?.addEventListener('click', () => {
+    for (const tile of tiles) turn(tile, Number(tile.dataset.turns) + 1 + Math.floor(Math.random() * 3));
+  });
+  document.getElementById('reset')?.addEventListener('click', () => {
+    for (const tile of tiles) turn(tile, 0);
+  });
+</script>
