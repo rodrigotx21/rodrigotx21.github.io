@@ -1,0 +1,53 @@
+:root {
+  --blue: #17399c;
+  --navy: #0b1f5c;
+  --pale: #dfe8fb;
+  --yellow: #f2b400;
+  --white: #ffffff;
+  --bar: 60px;
+  --gutter: max(6vw, 20px);
+  --serif: Marcellus, Georgia, serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--navy); font: 18px/1.55 'Figtree Variable', 'Helvetica Neue', Arial, sans-serif; }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; line-height: 1.05; }
+p { margin: 0; }
+a { color: var(--blue); }
+a:hover { color: var(--navy); }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+main > section { padding: 72px var(--gutter); }
+
+.skip { position: absolute; left: -999px; z-index: 1; padding: 12px 20px; background: var(--white); }
+.skip:focus { left: 12px; top: 12px; }
+.title { margin-bottom: 32px; font-size: clamp(34px, 4vw, 50px); }
+.button { display: inline-block; padding: 14px 24px; border: 0; background: var(--blue); color: var(--white); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background 0.2s; }
+.button:hover { background: var(--navy); color: var(--white); }
+
+/* Pages fade into each other while the bar stays where it is. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* Text that comes from Markdown */
+.prose { font-size: 20px; line-height: 1.65; }
+.prose > * { margin: 0 0 24px; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2 { margin: 44px 0 14px; font-size: 34px; line-height: 1.15; }
+.prose h3 { margin: 32px 0 10px; font-size: 26px; line-height: 1.2; }
+.prose img { max-width: 100%; height: auto; }
+.prose li { margin-bottom: 8px; }
+.prose pre { padding: 22px 24px; overflow-x: auto; background: var(--pale) !important; font-size: 16px; line-height: 1.7; }
+.prose code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.88em; }
+.prose blockquote { margin-inline: 0; padding: 20px 24px; background: var(--yellow); }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose :is(th, td) { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--navy); text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  header, footer, .strip, .button, .skip { display: none !important; }
+  body { font-size: 11pt; color: #000; }
+  .prose { font-size: 11pt; line-height: 1.45; }
+}
