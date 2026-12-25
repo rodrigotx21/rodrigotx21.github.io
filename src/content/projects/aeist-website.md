@@ -1,10 +1,10 @@
 ---
 title: AEIST website
 description: "The website of Técnico's students' association, redesigned and rebuilt from scratch, with live news and push notifications."
-tech: [React]
+tech: [React, Express]
 order: 3
 pattern: 1
-# live: https://...
+live: https://aeist.pt
 ---
 
 I led the complete redesign and redevelopment of the website of AEIST, the students' association of Instituto Superior Técnico. We started from scratch and built a modern, responsive and accessible platform.
