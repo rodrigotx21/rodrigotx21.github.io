@@ -1,0 +1,92 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import TramHill from './TramHill.astro';
+
+interface Props { stops: CollectionEntry<'career'>[] }
+const stops = await Promise.all(Astro.props.stops.map(async (stop) => ({ ...stop, ...(await render(stop)) })));
+---
+<div id="ride">
+  <TramHill stops={Astro.props.stops} />
+  <div class="details">
+    <div class="stack" aria-live="polite">
+      {stops.map(({ data, Content }, i) => (
+        <article class:list={{ current: i === 0 }}>
+          <div>
+            <p class="when">{[data.kind, data.when].filter(Boolean).join(', ')}</p>
+            <h3>{data.name}</h3>
+            <p class="role">{data.role}</p>
+          </div>
+          <div class="text"><Content /></div>
+        </article>
+      ))}
+    </div>
+    <div class="controls">
+      <button type="button" class="button" data-step="-1" aria-disabled="true">Previous stop</button>
+      <button type="button" class="button" data-step="1">Next stop</button>
+    </div>
+  </div>
+</div>
+<noscript><style is:inline>#ride article { grid-area: auto; visibility: visible; opacity: 1; translate: none } #ride .controls { display: none }</style></noscript>
+
+<style>
+  .details { padding: 48px var(--gutter) 56px; }
+  /* Every stop sits in the same cell, so the page keeps its height as you ride. */
+  .stack { display: grid; gap: 32px; }
+  article { grid-area: 1 / 1; display: grid; gap: 18px 64px; align-content: start; visibility: hidden; opacity: 0; translate: 16px 0; }
+  article.current { visibility: visible; opacity: 1; translate: none; transition: opacity 0.45s, translate 0.45s ease-out; }
+  .when { color: var(--blue); font-size: 17px; font-weight: 600; }
+  h3 { margin-top: 4px; font-size: clamp(32px, 3.8vw, 48px); }
+  .role { margin-top: 8px; font-size: 20px; font-weight: 600; }
+  .text { font-size: 20px; }
+  .text :global(p + p) { margin-top: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .controls .button { min-height: 48px; padding: 0 22px; border: 2px solid var(--blue); }
+  .controls .button:first-child { background: var(--white); color: var(--blue); }
+  .controls .button[aria-disabled='true'] { border-color: #c4cfe6; background: var(--white); color: #5b6a94; cursor: default; }
+  @media (min-width: 860px) {
+    article { grid-template-columns: 1fr 1fr; }
+    .controls { margin-left: calc(50% + 32px); }
+  }
+  @media print { article { grid-area: auto; visibility: visible; opacity: 1; translate: none; } }
+</style>
+
+<script>
+  import { tramAt } from '../lib/tram';
+
+  const ride = document.getElementById('ride')!;
+  const view = ride.querySelector<HTMLElement>('.view')!;
+  const width = Number(ride.querySelector<HTMLElement>('.hill')!.dataset.width);
+  const tram = ride.querySelector('#tram')!;
+  const stops = [...ride.querySelectorAll<HTMLElement>('.stop')];
+  const details = [...ride.querySelectorAll('article')];
+  const steps = [...ride.querySelectorAll<HTMLElement>('[data-step]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, x = Number(stops[0].dataset.x), frame = 0;
+
+  const place = (to: number) => tram.setAttribute('transform', tramAt((x = to), width));
+
+  function drive(to: number) {
+    cancelAnimationFrame(frame);
+    view.scrollTo({ left: (view.scrollWidth * to) / width - view.clientWidth / 2, behavior: still.matches ? 'auto' : 'smooth' });
+    if (still.matches) return place(to);
+    const from = x, start = performance.now(), time = 500 + Math.abs(to - from) * 1.6;
+    const move = (now: number) => {
+      const part = Math.min(1, Math.max(0, (now - start) / time));
+      place(from + (to - from) * part * part * (3 - 2 * part));
+      if (part < 1) frame = requestAnimationFrame(move);
+    };
+    frame = requestAnimationFrame(move);
+  }
+
+  function go(next: number) {
+    if (!stops[next]) return;
+    current = next;
+    stops.forEach((stop, i) => stop.setAttribute('aria-pressed', String(i === current)));
+    details.forEach((detail, i) => detail.classList.toggle('current', i === current));
+    for (const step of steps) step.setAttribute('aria-disabled', String(!stops[current + Number(step.dataset.step)]));
+    drive(Number(stops[current].dataset.x));
+  }
+
+  stops.forEach((stop, i) => stop.addEventListener('click', () => go(i)));
+  for (const step of steps) step.addEventListener('click', () => go(current + Number(step.dataset.step)));
+</script>

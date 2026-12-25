@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { HEIGHT, houses, stopX, trackPath, trackY, tramAt, widthFor } from '../lib/tram';
+import Tram from './Tram.astro';
+
+interface Props { stops: CollectionEntry<'career'>[] }
+const { stops } = Astro.props;
+const width = widthFor(stops.length);
+const track = trackPath(width);
+const { walls, roofs, windows } = houses(width);
+const at = (part: number) => width * part;
+---
+<div class="view">
+  <div class="hill" data-width={width} style={`min-width: ${Math.round(width * 0.78)}px`}>
+    <svg viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
+      <rect width={width} height={HEIGHT} fill="#dfe8fb" />
+      <circle cx={width - 270} cy="96" r="52" fill="#f2b400" />
+      <path d={`M0 330C${at(0.125)} 250 ${at(0.23)} 300 ${at(0.36)} 240S${at(0.6)} 210 ${at(0.7)} 170S${at(0.9)} 120 ${width} 90V${HEIGHT}H0Z`} fill="#b9cdf6" />
+      <path d={walls} fill="#8fb0f2" />
+      <path d={roofs} fill="#17399c" />
+      <path d={windows} fill="#fff" />
+      <path d={`${track}V${HEIGHT}H0Z`} fill="#17399c" />
+      <path d={track} fill="none" stroke="#fff" stroke-width="5" />
+      <path d={track} transform="translate(0 12)" fill="none" stroke="#0b1f5c" stroke-width="10" stroke-dasharray="5 15" />
+      <Tram transform={tramAt(stopX(0, stops.length), width)} />
+    </svg>
+    {stops.map(({ data }, i) => {
+      const x = stopX(i, stops.length);
+      return (
+        <button type="button" class="stop" aria-pressed={i === 0 ? 'true' : 'false'} data-x={x}
+          style={`left: ${((x / width) * 100).toFixed(2)}%; top: ${(((trackY(x, width) + 26) / HEIGHT) * 100).toFixed(2)}%; width: ${((180 / width) * 100).toFixed(2)}%`}>
+          <span class="dot" />
+          <strong>{data.label ?? data.name}</strong>
+          {data.caption && <span class="caption">{data.caption}</span>}
+        </button>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .view { overflow: auto hidden; background: var(--blue); scrollbar-width: thin; scrollbar-color: #8fb0f2 var(--blue); }
+  .hill { position: relative; }
+  svg { display: block; width: 100%; height: auto; }
+  .stop { position: absolute; min-height: 84px; padding: 0; border: 0; background: none; color: var(--white); font: inherit; font-size: 17px; line-height: 1.25; translate: -50%; cursor: pointer; }
+  .stop > * { display: block; }
+  strong { font-weight: 600; }
+  .caption { font-size: 15px; }
+  .dot { width: 24px; height: 24px; margin: 0 auto 8px; border: 5px solid var(--white); border-radius: 50%; }
+  .stop:hover .dot, .stop[aria-pressed='true'] .dot { background: var(--yellow); }
+</style>
