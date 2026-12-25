@@ -1,0 +1,15 @@
+---
+import TilePanel from '../components/TilePanel.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="There is no page at this address." image="/og/home.png" back={{ href: '/', label: 'Back to the homepage' }} noindex>
+  <section>
+    <h1 class="title">This tile fell off the wall</h1>
+    <p>There is no page at this address.</p>
+    <div class="tile"><TilePanel id="lost" pattern={0} cols={2} rows={2} /></div>
+  </section>
+</Base>
+
+<style>
+  .tile { width: min(60vw, 260px); margin: 48px 0 24px; rotate: 12deg; }
+</style>

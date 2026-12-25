@@ -1,0 +1,33 @@
+---
+import CareerRide from '../components/CareerRide.astro';
+import Contact from '../components/Contact.astro';
+import Hero from '../components/Hero.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import Base from '../layouts/Base.astro';
+import { getProjects, getStops } from '../lib/content';
+import { person, website } from '../lib/schema';
+import { site } from '../site';
+---
+<Base title={`${site.name}, ${site.jobTitle}`} description={site.description} image="/og/home.png"
+  schema={[person(Astro.site!), website(Astro.site!)]}>
+  <Hero />
+  <section id="projects">
+    <h2 class="title" data-reveal>Projects</h2>
+    <ProjectGrid projects={await getProjects()} />
+  </section>
+  <section id="career">
+    <div class="intro" data-reveal>
+      <h2 class="title">My path so far</h2>
+      <p>Take the tram up the hill. Pick a stop, or ride through them in order.</p>
+    </div>
+    <CareerRide stops={await getStops()} />
+  </section>
+  <Contact />
+</Base>
+
+<style>
+  #career { padding-inline: 0; padding-bottom: 0; }
+  .intro { padding: 0 var(--gutter) 32px; }
+  .intro .title { margin-bottom: 12px; }
+  .intro p { font-size: 20px; }
+</style>
